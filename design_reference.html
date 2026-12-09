@@ -1,0 +1,662 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classic Hardware Monitor (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#E0E0E0',
+            'surface': '#FFFFFF',
+            'win-bg': '#F0F0F0',
+            'win-header': '#E6E6E6',
+            'win-inset': '#BDBDBD',
+            'win-hover': '#E5F3FF',
+            'win-active': '#CCE8FF',
+            'zebra': '#F7F7F7',
+            'border': '#D9D9D9',
+            'ink': '#1A1A1A',
+            'ink-muted': '#4D4D4D',
+            'ink-subtle': '#595959',
+            'win-blue': '#0067C0',
+            'intel-blue': '#0068B5',
+            'bar-green': '#16A34A',
+            'bar-blue': '#0067C0',
+            'spark-teal': '#0F766E',
+            'danger': '#C42B1C',
+          },
+          fontFamily: {
+            'headline': ['"Segoe UI"', '"Instrument Sans"', 'sans-serif'],
+            'body': ['"Segoe UI"', '"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'title-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+            'section-hd': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+            'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+            'label-xs': ['11px', { lineHeight: '14px', fontWeight: '400' }],
+            'mono-lg': ['16px', { lineHeight: '20px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+          },
+          borderRadius: {
+            'none': '0px',
+            'xs': '0px',
+            'sm': '0px',
+            'DEFAULT': '0px',
+            'md': '0px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .icon-fluent-solid {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased min-h-[1024px] flex items-center justify-center p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Classic Sharp Windows Desktop Utility Window (0px radius, no drop shadow) -->
+  <div class="w-full max-w-[1220px] bg-win-bg border border-win-inset overflow-hidden flex flex-col">
+
+    <!-- Classic Windows Title Bar (28px) -->
+    <header class="h-7 px-2 bg-surface border-b border-win-inset flex items-center justify-between select-none">
+      <div class="flex items-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+          <rect x="1" y="1" width="14" height="14" fill="#0067C0"></rect>
+          <rect x="3" y="9" width="2" height="4" fill="#FFFFFF"></rect>
+          <rect x="6" y="6" width="2" height="7" fill="#FFFFFF"></rect>
+          <rect x="9" y="8" width="2" height="5" fill="#FFFFFF"></rect>
+          <rect x="12" y="4" width="2" height="9" fill="#86EFAC"></rect>
+        </svg>
+        <span class="font-headline text-title-sm text-ink">HWiNFO64 — System Summary &amp; Sensors</span>
+        <span class="font-mono text-label-xs text-ink-subtle tabular-nums">v8.12-5420</span>
+      </div>
+
+      <!-- Standard Windows Caption Buttons -->
+      <div class="flex items-center -mr-2 h-7" aria-label="Window controls">
+        <button type="button" aria-label="Minimize window" class="w-9 h-7 flex items-center justify-center text-ink hover:bg-win-bg transition-colors">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+            <line x1="1" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="1"></line>
+          </svg>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-9 h-7 flex items-center justify-center text-ink hover:bg-win-bg transition-colors">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="7" height="7" stroke="currentColor" stroke-width="1"></rect>
+          </svg>
+        </button>
+        <button type="button" aria-label="Close window" class="w-9 h-7 flex items-center justify-center text-ink hover:bg-danger hover:text-surface transition-colors">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+            <line x1="1.5" y1="1.5" x2="8.5" y2="8.5" stroke="currentColor" stroke-width="1"></line>
+            <line x1="8.5" y1="1.5" x2="1.5" y2="8.5" stroke="currentColor" stroke-width="1"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Classic Top Menu Bar (File, View, Tools, Help) -->
+    <nav class="h-6 px-1 bg-win-bg border-b border-border flex items-center gap-0.5 text-body-sm select-none" aria-label="Menu bar">
+      <button type="button" class="h-5 px-2 hover:bg-win-active border border-transparent hover:border-win-blue text-ink">File</button>
+      <button type="button" class="h-5 px-2 hover:bg-win-active border border-transparent hover:border-win-blue text-ink">View</button>
+      <button type="button" class="h-5 px-2 hover:bg-win-active border border-transparent hover:border-win-blue text-ink">Tools</button>
+      <button type="button" class="h-5 px-2 hover:bg-win-active border border-transparent hover:border-win-blue text-ink">Help</button>
+    </nav>
+
+    <!-- Compact Classic Icon Toolbar -->
+    <div class="h-8 px-2 bg-win-bg border-b border-win-inset flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1" role="toolbar" aria-label="Primary actions">
+        <button type="button" class="h-6 inline-flex items-center gap-1.5 px-2 border border-transparent hover:border-win-inset hover:bg-surface text-body-sm text-ink">
+          <span class="material-symbols-outlined icon-fluent-solid text-[15px] text-spark-teal shrink-0" aria-hidden="true">sensors</span>
+          <span>Sensors</span>
+        </button>
+        <button type="button" aria-pressed="true" class="h-6 inline-flex items-center gap-1.5 px-2 bg-win-active border border-win-blue text-body-sm font-semibold text-ink">
+          <span class="material-symbols-outlined icon-fluent-solid text-[15px] text-win-blue shrink-0" aria-hidden="true">fact_check</span>
+          <span>Summary</span>
+        </button>
+        <button type="button" class="h-6 inline-flex items-center gap-1.5 px-2 border border-transparent hover:border-win-inset hover:bg-surface text-body-sm text-ink">
+          <span class="material-symbols-outlined icon-fluent-solid text-[15px] text-amber-700 shrink-0" aria-hidden="true">description</span>
+          <span>Report</span>
+        </button>
+        <button type="button" class="h-6 inline-flex items-center gap-1.5 px-2 border border-transparent hover:border-win-inset hover:bg-surface text-body-sm text-ink">
+          <span class="material-symbols-outlined icon-fluent-solid text-[15px] text-ink-muted shrink-0" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 text-label-xs text-ink-muted">
+          <span>Polling:</span>
+          <span class="font-mono text-ink tabular-nums">500 ms</span>
+        </div>
+        <div class="h-4 w-px bg-win-inset" aria-hidden="true"></div>
+        <button type="button" class="h-6 inline-flex items-center gap-1.5 px-2 bg-win-bg border border-win-inset hover:bg-surface text-label-xs font-medium text-ink">
+          <span class="material-symbols-outlined icon-fluent-solid text-[14px] text-win-blue shrink-0" aria-hidden="true">save</span>
+          <span>Export CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Classic #F0F0F0 Workspace: White Inset Tree View + #F0F0F0 Panels with White Inset Tables -->
+    <div class="flex flex-col md:flex-row p-2 gap-2 bg-win-bg">
+
+      <!-- Left Panel: Pure White Inset Hardware Tree View (1px solid #BDBDBD) -->
+      <aside class="w-full md:w-60 shrink-0 flex flex-col justify-between gap-2">
+        <div class="bg-surface border border-win-inset p-1 flex-1">
+          <nav aria-label="Hardware tree">
+            <ul id="hw-tree" class="flex flex-col gap-0.5 text-body-sm">
+
+              <!-- System -->
+              <li>
+                <button type="button" class="tree-toggle h-6 w-full flex items-center gap-1.5 px-1.5 hover:bg-win-hover text-left text-ink">
+                  <span class="material-symbols-outlined text-[14px] text-ink-muted chevron shrink-0" aria-hidden="true">chevron_right</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                    <rect x="1" y="2" width="14" height="9" fill="#2563EB"></rect>
+                    <rect x="2" y="3" width="12" height="7" fill="#DBEAFE"></rect>
+                    <rect x="6" y="11" width="4" height="2" fill="#475569"></rect>
+                    <rect x="4" y="13" width="8" height="1" fill="#334155"></rect>
+                  </svg>
+                  <span>System</span>
+                  <span class="ml-auto font-mono text-label-xs text-ink-subtle tabular-nums">Win11</span>
+                </button>
+              </li>
+
+              <!-- CPU (Expanded & Active) -->
+              <li>
+                <button type="button" aria-expanded="true" class="tree-toggle h-6 w-full flex items-center gap-1.5 px-1.5 hover:bg-win-hover text-left text-ink">
+                  <span class="material-symbols-outlined text-[14px] text-ink-muted chevron shrink-0" aria-hidden="true">expand_more</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                    <rect x="3" y="3" width="10" height="10" fill="#0068B5"></rect>
+                    <rect x="5" y="5" width="6" height="6" fill="#93C5FD"></rect>
+                    <rect x="5" y="1" width="1" height="2" fill="#D97706"></rect>
+                    <rect x="8" y="1" width="1" height="2" fill="#D97706"></rect>
+                    <rect x="10" y="1" width="1" height="2" fill="#D97706"></rect>
+                    <rect x="5" y="13" width="1" height="2" fill="#D97706"></rect>
+                    <rect x="8" y="13" width="1" height="2" fill="#D97706"></rect>
+                    <rect x="10" y="13" width="1" height="2" fill="#D97706"></rect>
+                    <rect x="1" y="5" width="2" height="1" fill="#D97706"></rect>
+                    <rect x="1" y="8" width="2" height="1" fill="#D97706"></rect>
+                    <rect x="1" y="10" width="2" height="1" fill="#D97706"></rect>
+                    <rect x="13" y="5" width="2" height="1" fill="#D97706"></rect>
+                    <rect x="13" y="8" width="2" height="1" fill="#D97706"></rect>
+                    <rect x="13" y="10" width="2" height="1" fill="#D97706"></rect>
+                  </svg>
+                  <span class="font-semibold">CPU</span>
+                </button>
+                <ul class="tree-children pl-5 mt-0.5 flex flex-col gap-0.5">
+                  <li>
+                    <a href="#cpu-overview" aria-current="page" class="h-6 flex items-center gap-1.5 px-1.5 bg-win-active border border-win-blue text-ink font-semibold">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                        <rect x="3" y="3" width="10" height="10" fill="#0068B5"></rect>
+                        <rect x="5" y="5" width="6" height="6" fill="#E0F2FE"></rect>
+                      </svg>
+                      <span>#0 Core i9-14900K</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#cpu-clocks" class="h-6 flex items-center gap-1.5 px-1.5 text-ink hover:bg-win-hover">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                        <rect x="2" y="4" width="12" height="8" fill="#E2E8F0"></rect>
+                        <rect x="3" y="6" width="8" height="4" fill="#16A34A"></rect>
+                      </svg>
+                      <span>P-Cores (0–7)</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#cpu-ecores" class="h-6 flex items-center gap-1.5 px-1.5 text-ink hover:bg-win-hover">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                        <rect x="2" y="2" width="5" height="5" fill="#64748B"></rect>
+                        <rect x="9" y="2" width="5" height="5" fill="#64748B"></rect>
+                        <rect x="2" y="9" width="5" height="5" fill="#64748B"></rect>
+                        <rect x="9" y="9" width="5" height="5" fill="#64748B"></rect>
+                      </svg>
+                      <span>E-Cores (8–23)</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Motherboard -->
+              <li>
+                <button type="button" aria-expanded="true" class="tree-toggle h-6 w-full flex items-center gap-1.5 px-1.5 hover:bg-win-hover text-left text-ink">
+                  <span class="material-symbols-outlined text-[14px] text-ink-muted chevron shrink-0" aria-hidden="true">expand_more</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                    <rect x="2" y="2" width="12" height="12" fill="#15803D"></rect>
+                    <rect x="4" y="4" width="4" height="4" fill="#FBBF24"></rect>
+                    <rect x="10" y="4" width="2" height="6" fill="#334155"></rect>
+                    <rect x="4" y="10" width="4" height="2" fill="#CBD5E1"></rect>
+                  </svg>
+                  <span>Motherboard</span>
+                </button>
+                <ul class="tree-children pl-5 mt-0.5 flex flex-col gap-0.5">
+                  <li>
+                    <a href="#mobo-z790" class="h-6 flex items-center gap-1.5 px-1.5 text-ink hover:bg-win-hover">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                        <rect x="3" y="3" width="10" height="10" fill="#166534"></rect>
+                        <rect x="5" y="5" width="6" height="6" fill="#D97706"></rect>
+                      </svg>
+                      <span>ROG MAXIMUS Z790</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Memory -->
+              <li>
+                <button type="button" class="tree-toggle h-6 w-full flex items-center gap-1.5 px-1.5 hover:bg-win-hover text-left text-ink">
+                  <span class="material-symbols-outlined text-[14px] text-ink-muted chevron shrink-0" aria-hidden="true">chevron_right</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                    <rect x="1" y="4" width="14" height="6" fill="#0F766E"></rect>
+                    <rect x="3" y="5" width="2" height="4" fill="#1E293B"></rect>
+                    <rect x="7" y="5" width="2" height="4" fill="#1E293B"></rect>
+                    <rect x="11" y="5" width="2" height="4" fill="#1E293B"></rect>
+                    <rect x="2" y="10" width="12" height="2" fill="#D97706"></rect>
+                  </svg>
+                  <span>Memory</span>
+                  <span class="ml-auto font-mono text-label-xs text-ink-subtle tabular-nums">64 GB</span>
+                </button>
+              </li>
+
+              <!-- GPU -->
+              <li>
+                <button type="button" aria-expanded="true" class="tree-toggle h-6 w-full flex items-center gap-1.5 px-1.5 hover:bg-win-hover text-left text-ink">
+                  <span class="material-symbols-outlined text-[14px] text-ink-muted chevron shrink-0" aria-hidden="true">expand_more</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                    <rect x="1" y="4" width="14" height="7" fill="#334155"></rect>
+                    <rect x="3" y="5" width="4" height="5" fill="#14B8A6"></rect>
+                    <rect x="9" y="5" width="4" height="5" fill="#14B8A6"></rect>
+                    <rect x="3" y="11" width="6" height="2" fill="#D97706"></rect>
+                  </svg>
+                  <span>GPU</span>
+                </button>
+                <ul class="tree-children pl-5 mt-0.5 flex flex-col gap-0.5">
+                  <li>
+                    <a href="#gpu-rtx4090" class="h-6 flex items-center gap-1.5 px-1.5 text-ink hover:bg-win-hover">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                        <rect x="2" y="3" width="12" height="8" fill="#1E293B"></rect>
+                        <rect x="3" y="4" width="10" height="6" fill="#0F766E"></rect>
+                        <rect x="6" y="11" width="4" height="2" fill="#64748B"></rect>
+                      </svg>
+                      <span>GeForce RTX 4090</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Drives -->
+              <li>
+                <button type="button" class="tree-toggle h-6 w-full flex items-center gap-1.5 px-1.5 hover:bg-win-hover text-left text-ink">
+                  <span class="material-symbols-outlined text-[14px] text-ink-muted chevron shrink-0" aria-hidden="true">chevron_right</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" shape-rendering="crispEdges" class="shrink-0" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="10" fill="#94A3B8"></rect>
+                    <rect x="3" y="4" width="10" height="5" fill="#E2E8F0"></rect>
+                    <rect x="11" y="10" width="2" height="2" fill="#16A34A"></rect>
+                  </svg>
+                  <span>Drives</span>
+                  <span class="ml-auto font-mono text-label-xs text-ink-subtle tabular-nums">2 NVMe</span>
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <!-- Compact Host Metadata Inset Box -->
+        <div class="bg-surface border border-win-inset text-label-xs divide-y divide-border">
+          <div class="h-6 px-2 flex items-center justify-between">
+            <span class="text-ink-subtle">BIOS version</span>
+            <span class="font-mono text-ink tabular-nums">2402 x64</span>
+          </div>
+          <div class="h-6 px-2 flex items-center justify-between bg-zebra">
+            <span class="text-ink-subtle">OS build</span>
+            <span class="font-mono text-ink tabular-nums">26100.2454</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Area: Classic #F0F0F0 GroupBoxes with Pure White (#FFFFFF) Inset Data Tables -->
+      <main class="flex-1 flex flex-col gap-2">
+
+        <!-- GroupBox 1: Processor specification + Crisp Blue Intel Badge -->
+        <section class="bg-win-bg border border-win-inset flex flex-col" aria-labelledby="proc-heading">
+          <div class="h-7 px-2 bg-win-header border-b border-win-inset flex items-center justify-between">
+            <h1 id="proc-heading" class="font-headline text-section-hd text-ink">Processor specification</h1>
+            <span class="font-body text-body-sm font-semibold text-ink">Intel Core i9-14900K</span>
+          </div>
+
+          <div class="p-2 flex flex-col lg:flex-row gap-2 items-stretch">
+            <!-- Crisp Blue Intel Core Badge Graphic -->
+            <div class="w-full lg:w-28 shrink-0 bg-intel-blue border border-win-blue p-2 flex flex-col justify-between text-surface select-none">
+              <div class="font-headline text-mono-lg tracking-tight leading-none font-bold">intel</div>
+              <div class="border-t border-surface/30 pt-1">
+                <div class="font-headline text-label-xs uppercase tracking-wider text-surface/90">CORE</div>
+                <div class="font-headline text-section-hd font-bold leading-tight">i9 14th Gen</div>
+              </div>
+            </div>
+
+            <!-- White Inset Spec Tables -->
+            <div class="flex-1 bg-surface border border-win-inset grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
+              <table class="w-full text-left border-collapse text-body-sm">
+                <tbody class="divide-y divide-border">
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <th scope="row" class="px-2 font-normal text-ink-subtle text-left">Code name</th>
+                    <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">Raptor Lake-S (B0)</td>
+                  </tr>
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <th scope="row" class="px-2 font-normal text-ink-subtle text-left">Package / socket</th>
+                    <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">Socket 1700 LGA</td>
+                  </tr>
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <th scope="row" class="px-2 font-normal text-ink-subtle text-left">Process node</th>
+                    <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">Intel 7 (10 nm)</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="w-full text-left border-collapse text-body-sm">
+                <tbody class="divide-y divide-border">
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <th scope="row" class="px-2 font-normal text-ink-subtle text-left">Core topology</th>
+                    <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">24C (8P + 16E) / 32T</td>
+                  </tr>
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <th scope="row" class="px-2 font-normal text-ink-subtle text-left">Max TDP / PL2</th>
+                    <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">125 W / 253 W</td>
+                  </tr>
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <th scope="row" class="px-2 font-normal text-ink-subtle text-left">Microcode / ISA</th>
+                    <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">0x12B • AVX2, VT-x</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Middle Grid: Clock speeds + Inline Load Bars (Left) & Cache + Voltage (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-stretch">
+
+          <!-- GroupBox 2: Clock speeds with Inline Green/Blue Horizontal Load Bars -->
+          <section class="lg:col-span-6 bg-win-bg border border-win-inset flex flex-col" aria-labelledby="clocks-heading">
+            <div class="h-7 px-2 bg-win-header border-b border-win-inset flex items-center justify-between">
+              <h2 id="clocks-heading" class="font-headline text-section-hd text-ink">Clock speeds</h2>
+              <span class="font-mono text-mono-lg text-ink tabular-nums">5,720.4 MHz</span>
+            </div>
+
+            <div class="p-2 flex flex-col gap-2 flex-1">
+              <div class="bg-surface border border-win-inset px-2 py-1.5 flex items-center justify-between gap-2">
+                <div class="flex flex-col text-label-xs text-ink-subtle">
+                  <div class="flex items-center gap-2">
+                    <span>Base clock:</span>
+                    <span class="font-mono text-ink tabular-nums">100.0 MHz</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span>Multiplier:</span>
+                    <span class="font-mono text-ink tabular-nums">x 57.0 (8–60)</span>
+                  </div>
+                </div>
+                <div class="w-40 h-7 bg-zebra border border-win-inset px-1 py-0.5 shrink-0">
+                  <svg viewBox="0 0 160 22" class="w-full h-full overflow-visible" preserveAspectRatio="none" aria-label="Clock speed sparkline">
+                    <polyline points="0,16 14,14 28,15 42,10 56,12 70,7 84,9 98,6 112,8 126,5 140,6 160,3" fill="none" stroke="#0067C0" stroke-width="1.25" stroke-linecap="square"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="bg-surface border border-win-inset flex-1">
+                <table class="w-full text-left border-collapse text-body-sm">
+                  <thead>
+                    <tr class="h-6 bg-win-header text-label-xs text-ink-subtle border-b border-win-inset">
+                      <th class="px-2 font-medium text-left">Domain</th>
+                      <th class="px-2 font-medium text-left w-20">Load</th>
+                      <th class="px-2 font-medium text-right">Current</th>
+                      <th class="px-2 font-medium text-right">Max</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border font-mono text-mono-sm tabular-nums">
+                    <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                      <td class="px-2 font-body text-ink text-left">P-Core #0 (Preferred)</td>
+                      <td class="px-2">
+                        <div class="w-16 h-2.5 bg-win-bg border border-win-inset">
+                          <div class="h-full w-4/5 bg-bar-blue"></div>
+                        </div>
+                      </td>
+                      <td class="px-2 text-right text-ink font-semibold">5,720.4 MHz</td>
+                      <td class="px-2 text-right text-ink">6,000.0</td>
+                    </tr>
+                    <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                      <td class="px-2 font-body text-ink text-left">P-Core #1–#7 Avg</td>
+                      <td class="px-2">
+                        <div class="w-16 h-2.5 bg-win-bg border border-win-inset">
+                          <div class="h-full w-3/4 bg-bar-green"></div>
+                        </div>
+                      </td>
+                      <td class="px-2 text-right text-ink">5,688.2 MHz</td>
+                      <td class="px-2 text-right text-ink">5,700.0</td>
+                    </tr>
+                    <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                      <td class="px-2 font-body text-ink text-left">E-Core Cluster (8–23)</td>
+                      <td class="px-2">
+                        <div class="w-16 h-2.5 bg-win-bg border border-win-inset">
+                          <div class="h-full w-1/2 bg-bar-green"></div>
+                        </div>
+                      </td>
+                      <td class="px-2 text-right text-ink">4,389.1 MHz</td>
+                      <td class="px-2 text-right text-ink">4,400.0</td>
+                    </tr>
+                    <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                      <td class="px-2 font-body text-ink text-left">Ring / Uncore</td>
+                      <td class="px-2">
+                        <div class="w-16 h-2.5 bg-win-bg border border-win-inset">
+                          <div class="h-full w-2/3 bg-bar-blue"></div>
+                        </div>
+                      </td>
+                      <td class="px-2 text-right text-ink">4,800.0 MHz</td>
+                      <td class="px-2 text-right text-ink">5,000.0</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Column: Cache hierarchy + Voltage & power rails GroupBoxes -->
+          <div class="lg:col-span-6 flex flex-col gap-2">
+
+            <!-- GroupBox 3: Cache hierarchy -->
+            <section class="bg-win-bg border border-win-inset flex flex-col" aria-labelledby="cache-heading">
+              <div class="h-7 px-2 bg-win-header border-b border-win-inset flex items-center justify-between">
+                <h2 id="cache-heading" class="font-headline text-section-hd text-ink">Cache hierarchy</h2>
+                <span class="font-mono text-label-xs text-ink-subtle tabular-nums">68 MB total L2+L3</span>
+              </div>
+              <div class="p-2">
+                <div class="bg-surface border border-win-inset">
+                  <table class="w-full text-left border-collapse text-body-sm">
+                    <tbody class="divide-y divide-border">
+                      <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                        <th scope="row" class="px-2 font-normal text-ink text-left">L1 data</th>
+                        <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">8x48 KB + 16x32 KB</td>
+                        <td class="px-2 font-mono text-label-xs text-ink-subtle text-right tabular-nums">12-way</td>
+                      </tr>
+                      <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                        <th scope="row" class="px-2 font-normal text-ink text-left">L1 instruction</th>
+                        <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">8x32 KB + 16x64 KB</td>
+                        <td class="px-2 font-mono text-label-xs text-ink-subtle text-right tabular-nums">8-way</td>
+                      </tr>
+                      <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                        <th scope="row" class="px-2 font-normal text-ink text-left">Level 2</th>
+                        <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">8x2 MB + 4x4 MB</td>
+                        <td class="px-2 font-mono text-label-xs text-ink-subtle text-right tabular-nums">16-way</td>
+                      </tr>
+                      <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                        <th scope="row" class="px-2 font-normal text-ink text-left">Level 3 Smart Cache</th>
+                        <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">36 MB shared</td>
+                        <td class="px-2 font-mono text-label-xs text-ink-subtle text-right tabular-nums">12-way</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- GroupBox 4: Voltage & power rails -->
+            <section class="bg-win-bg border border-win-inset flex-1 flex flex-col justify-between" aria-labelledby="voltage-heading">
+              <div class="h-7 px-2 bg-win-header border-b border-win-inset flex items-center justify-between">
+                <h2 id="voltage-heading" class="font-headline text-section-hd text-ink">Voltage &amp; power rails</h2>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-mono-sm font-semibold text-ink tabular-nums">1.248 V</span>
+                  <div class="w-20 h-4 bg-surface border border-win-inset px-1">
+                    <svg viewBox="0 0 100 14" class="w-full h-full overflow-visible" preserveAspectRatio="none" aria-label="Voltage sparkline">
+                      <polyline points="0,9 14,8 28,10 42,6 56,8 70,5 84,7 100,5" fill="none" stroke="#0F766E" stroke-width="1.25" stroke-linecap="square"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-2">
+                <div class="bg-surface border border-win-inset">
+                  <table class="w-full text-left border-collapse text-body-sm">
+                    <tbody class="divide-y divide-border">
+                      <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                        <th scope="row" class="px-2 font-normal text-ink-subtle text-left">VID request</th>
+                        <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">1.262 V</td>
+                        <th scope="row" class="px-2 font-normal text-ink-subtle text-left border-l border-border">VCCSA</th>
+                        <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">1.120 V</td>
+                      </tr>
+                      <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                        <th scope="row" class="px-2 font-normal text-ink-subtle text-left">DRAM VDD</th>
+                        <td class="px-2 font-mono text-mono-sm text-ink text-right tabular-nums">1.400 V</td>
+                        <th scope="row" class="px-2 font-normal text-ink-subtle text-left border-l border-border">CPU package</th>
+                        <td class="px-2 font-mono text-mono-sm text-ink font-semibold text-right tabular-nums">142.6 W</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- GroupBox 5: GPU telemetry with Inline Real-Time Temperature & Power Sparkline Graphs -->
+        <section class="bg-win-bg border border-win-inset flex flex-col" aria-labelledby="gpu-heading">
+          <div class="h-7 px-2 bg-win-header border-b border-win-inset flex items-center justify-between">
+            <h2 id="gpu-heading" class="font-headline text-section-hd text-ink">GPU telemetry — NVIDIA GeForce RTX 4090 (AD102)</h2>
+            <span class="font-mono text-label-xs text-ink-subtle tabular-nums">PCIe 4.0 x16 • 24 GB GDDR6X</span>
+          </div>
+
+          <div class="p-2">
+            <div class="bg-surface border border-win-inset">
+              <table class="w-full text-left border-collapse text-body-sm">
+                <thead>
+                  <tr class="h-6 bg-win-header text-label-xs text-ink-subtle border-b border-win-inset">
+                    <th class="px-2 font-medium text-left">Sensor</th>
+                    <th class="px-2 font-medium text-left w-28">Trend</th>
+                    <th class="px-2 font-medium text-right">Current</th>
+                    <th class="px-2 font-medium text-right">Min</th>
+                    <th class="px-2 font-medium text-right">Max</th>
+                    <th class="px-2 font-medium text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border font-mono text-mono-sm tabular-nums">
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <td class="px-2 font-body text-ink text-left">GPU core clock</td>
+                    <td class="px-2">
+                      <div class="w-24 h-4 bg-win-bg border border-win-inset px-0.5">
+                        <svg viewBox="0 0 96 14" class="w-full h-full overflow-visible" preserveAspectRatio="none" aria-label="GPU clock sparkline">
+                          <polyline points="0,10 16,9 32,7 48,8 64,5 80,6 96,4" fill="none" stroke="#0067C0" stroke-width="1.25" stroke-linecap="square"></polyline>
+                        </svg>
+                      </div>
+                    </td>
+                    <td class="px-2 text-right text-ink font-semibold">2,745.0 MHz</td>
+                    <td class="px-2 text-right text-ink-muted">210.0 MHz</td>
+                    <td class="px-2 text-right text-ink">2,820.0 MHz</td>
+                    <td class="px-2 text-right font-body text-label-xs text-ink-muted">Boost active</td>
+                  </tr>
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <td class="px-2 font-body text-ink text-left">Total board power (12VHPWR)</td>
+                    <td class="px-2">
+                      <div class="w-24 h-4 bg-win-bg border border-win-inset px-0.5">
+                        <svg viewBox="0 0 96 14" class="w-full h-full overflow-visible" preserveAspectRatio="none" aria-label="GPU power sparkline">
+                          <polyline points="0,11 16,9 32,10 48,6 64,8 80,5 96,6" fill="none" stroke="#0F766E" stroke-width="1.25" stroke-linecap="square"></polyline>
+                        </svg>
+                      </div>
+                    </td>
+                    <td class="px-2 text-right text-ink font-semibold">318.4 W</td>
+                    <td class="px-2 text-right text-ink-muted">24.2 W</td>
+                    <td class="px-2 text-right text-ink">442.8 W</td>
+                    <td class="px-2 text-right font-body text-label-xs text-ink-muted">71% TDP</td>
+                  </tr>
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <td class="px-2 font-body text-ink text-left">GPU temperature / hotspot</td>
+                    <td class="px-2">
+                      <div class="w-24 h-4 bg-win-bg border border-win-inset px-0.5">
+                        <svg viewBox="0 0 96 14" class="w-full h-full overflow-visible" preserveAspectRatio="none" aria-label="GPU temperature sparkline">
+                          <polyline points="0,11 16,10 32,9 48,7 64,8 80,5 96,6" fill="none" stroke="#D97706" stroke-width="1.25" stroke-linecap="square"></polyline>
+                        </svg>
+                      </div>
+                    </td>
+                    <td class="px-2 text-right text-ink">61.5 °C / 72.8 °C</td>
+                    <td class="px-2 text-right text-ink-muted">32.0 °C</td>
+                    <td class="px-2 text-right text-ink">75.4 °C</td>
+                    <td class="px-2 text-right font-body text-label-xs text-ink-muted">Nominal</td>
+                  </tr>
+                  <tr class="h-6 even:bg-zebra hover:bg-win-hover">
+                    <td class="px-2 font-body text-ink text-left">GPU fan speed (dual-axial)</td>
+                    <td class="px-2">
+                      <div class="w-24 h-4 bg-win-bg border border-win-inset px-0.5">
+                        <svg viewBox="0 0 96 14" class="w-full h-full overflow-visible" preserveAspectRatio="none" aria-label="GPU fan sparkline">
+                          <polyline points="0,10 16,10 32,8 48,8 64,7 80,7 96,6" fill="none" stroke="#16A34A" stroke-width="1.25" stroke-linecap="square"></polyline>
+                        </svg>
+                      </div>
+                    </td>
+                    <td class="px-2 text-right text-ink">1,680 RPM</td>
+                    <td class="px-2 text-right text-ink-muted">0 RPM</td>
+                    <td class="px-2 text-right text-ink">2,140 RPM</td>
+                    <td class="px-2 text-right font-body text-label-xs text-ink-muted">52% PWM</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const toggles = document.querySelectorAll('#hw-tree .tree-toggle');
+      toggles.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const parent = btn.parentElement;
+          const children = parent.querySelector('.tree-children');
+          const chevron = btn.querySelector('.chevron');
+          if (!children) return;
+          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!isExpanded));
+          children.classList.toggle('hidden', isExpanded);
+          if (chevron) {
+            chevron.textContent = isExpanded ? 'chevron_right' : 'expand_more';
+          }
+        });
+      });
+    })();
+  </script>
+
+</body></html>
